@@ -1,0 +1,9 @@
+{
+  "name": "UTILIO - Oferte aproape de tine",
+  "short_name": "UTILIO",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f9",
+  "theme_color": "#10243a",
+  "lang": "ro"
+}

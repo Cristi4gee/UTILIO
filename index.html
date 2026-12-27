@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <title>UTILIO – Găsește. Compară. Economisește.</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#142235;background:#f3f6f9}
+    *{box-sizing:border-box} body{margin:0} header{background:#10243a;color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;letter-spacing:.4px}
+    .logo{width:38px;height:38px;border-radius:12px;background:#22b879;display:grid;place-items:center;font-size:22px}
+    h1{font-size:25px;line-height:1.2;margin:22px 0 8px} header p{color:#d3deea;margin:0 0 18px}
+    .search{display:flex;background:white;border-radius:14px;padding:6px;gap:6px}
+    .search input{border:0;outline:0;min-width:0;flex:1;padding:12px;font-size:16px}
+    button{border:0;border-radius:11px;background:#22a96f;color:white;font-weight:700;padding:12px 15px;font-size:15px}
+    main{max-width:760px;margin:auto;padding:18px}
+    .location{display:flex;justify-content:space-between;align-items:center;gap:12px;background:white;padding:14px;border-radius:14px;margin-bottom:18px}
+    .muted{color:#64748b;font-size:13px}.section-title{font-size:18px;font-weight:800;margin:20px 0 12px}
+    .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:5px}
+    .chip{white-space:nowrap;background:white;color:#334155;border:1px solid #dce4ec;padding:9px 13px;border-radius:999px;font-size:13px}
+    .chip.active{background:#10243a;color:white;border-color:#10243a}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px}
+    select{padding:9px;border:1px solid #dce4ec;border-radius:10px;background:white;color:#334155}
+    .offer{display:flex;gap:13px;background:white;border-radius:15px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0f172a0a}
+    .emoji{width:54px;height:54px;flex:none;border-radius:13px;background:#eef5f2;display:grid;place-items:center;font-size:27px}
+    .details{min-width:0;flex:1}.product{font-weight:800;margin:0 0 4px}.store{font-size:13px;color:#64748b}
+    .price-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+    .price{font-size:20px;font-weight:900;color:#118455}.best{font-size:11px;background:#e4f7ed;color:#087443;padding:5px 8px;border-radius:999px;font-weight:800}
+    .distance{font-size:12px;color:#64748b;margin-top:5px}
+    .notice{background:#fff8e6;border:1px solid #f3dfaa;color:#76551a;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-top:16px}
+    .empty{background:white;border-radius:14px;padding:22px;text-align:center;color:#64748b}
+    footer{text-align:center;color:#8290a1;font-size:12px;padding:25px}
+    @media(min-width:600px){header{padding:26px calc((100% - 720px)/2) 30px}.offer{padding:16px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">⌕</div> UTILIO</div>
+  <h1>Găsește cel mai bun preț, aproape de tine.</h1>
+  <p>Caută produse și compară ofertele magazinelor din apropiere.</p>
+  <div class="search">
+    <input id="query" type="search" placeholder="Ce produs cauți? Ex. detergent, bormașină..." aria-label="Caută produs">
+    <button id="searchBtn">Caută</button>
+  </div>
+</header>
+<main>
+  <div class="location">
+    <div><strong>📍 Locația ta</strong><div class="muted" id="locationText">Locație neactivată</div></div>
+    <button id="locBtn">Folosește locația</button>
+  </div>
+
+  <div class="section-title">Categorii</div>
+  <div class="chips" id="categories">
+    <button class="chip active" data-cat="Toate">Toate</button>
+    <button class="chip" data-cat="Alimente">Alimente</button>
+    <button class="chip" data-cat="Bricolaj">Bricolaj</button>
+    <button class="chip" data-cat="Electronice">Electronice</button>
+    <button class="chip" data-cat="Casă">Casă</button>
+    <button class="chip" data-cat="Îngrijire">Îngrijire</button>
+    <button class="chip" data-cat="Haine">Haine</button>
+    <button class="chip" data-cat="Auto">Auto</button>
+  </div>
+
+  <div class="toolbar">
+    <div><div class="section-title" style="margin:0">Oferte găsite</div><div class="muted" id="resultCount">Exemple demonstrative</div></div>
+    <select id="sort"><option value="price">Preț crescător</option><option value="distance">Distanță</option></select>
+  </div>
+  <div id="results"></div>
+  <div class="notice"><strong>Important:</strong> aceasta este prima versiune demonstrativă. Prețurile și magazinele afișate sunt fictive. În versiunea conectată la date reale, fiecare ofertă va avea sursă, dată de actualizare și confirmarea disponibilității.</div>
+</main>
+<footer>UTILIO · Găsește. Compară. Economisește.</footer>
+<script>
+const offers = [
+ {name:"Ulei de floarea-soarelui 1L",cat:"Alimente",price:5.49,store:"Magazin alimentar A",city:"Exemplu",km:1.2,emoji:"🫗"},
+ {name:"Ulei de floarea-soarelui 1L",cat:"Alimente",price:6.19,store:"Supermarket B",city:"Exemplu",km:2.5,emoji:"🫗"},
+ {name:"Detergent rufe 2L",cat:"Îngrijire",price:24.90,store:"Magazin C",city:"Exemplu",km:1.8,emoji:"🧴"},
+ {name:"Bormașină cu percuție",cat:"Bricolaj",price:219.00,store:"Magazin bricolaj D",city:"Exemplu",km:4.1,emoji:"🛠️"},
+ {name:"Bormașină cu percuție",cat:"Bricolaj",price:249.00,store:"Magazin bricolaj E",city:"Exemplu",km:2.2,emoji:"🛠️"},
+ {name:"Căști wireless",cat:"Electronice",price:89.90,store:"Magazin electronice F",city:"Exemplu",km:3.4,emoji:"🎧"},
+ {name:"Set tigăi 3 bucăți",cat:"Casă",price:119.00,store:"Magazin pentru casă G",city:"Exemplu",km:2.9,emoji:"🍳"},
+ {name:"Tricou bumbac",cat:"Haine",price:39.99,store:"Magazin haine H",city:"Exemplu",km:1.6,emoji:"👕"},
+ {name:"Lichid parbriz 5L",cat:"Auto",price:17.50,store:"Magazin auto I",city:"Exemplu",km:5.0,emoji:"🚗"}
+];
+let selectedCat="Toate", userCoords=null;
+const el=id=>document.getElementById(id);
+function render(){
+ const q=el("query").value.trim().toLocaleLowerCase("ro");
+ let list=offers.filter(o=>(selectedCat==="Toate"||o.cat===selectedCat)&&(!q||(o.name+" "+o.cat+" "+o.store).toLocaleLowerCase("ro").includes(q)));
+ const sort=el("sort").value;
+ list.sort((a,b)=>sort==="price"?a.price-b.price:a.km-b.km);
+ const cheapest={};
+ list.forEach(o=>cheapest[o.name]=Math.min(cheapest[o.name]??Infinity,o.price));
+ el("resultCount").textContent=list.length+" rezultate · date demonstrative";
+ el("results").innerHTML=list.length?list.map(o=>`<article class="offer"><div class="emoji">${o.emoji}</div><div class="details"><p class="product">${o.name}</p><div class="store">${o.store} · ${o.cat}</div><div class="price-row"><span class="price">${o.price.toFixed(2).replace(".",",")} lei</span>${o.price===cheapest[o.name]?'<span class="best">CEL MAI MIC PREȚ</span>':""}</div><div class="distance">📍 ${o.km.toFixed(1).replace(".",",")} km · ${o.city}</div></div></article>`).join(""):'<div class="empty">Nu am găsit produse. Încearcă alt termen sau altă categorie.</div>';
+}
+el("searchBtn").addEventListener("click",render);
+el("query").addEventListener("input",render);
+el("sort").addEventListener("change",render);
+el("categories").addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(!b)return;selectedCat=b.dataset.cat;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render();});
+el("locBtn").addEventListener("click",()=>{
+ if(!navigator.geolocation){el("locationText").textContent="Browserul nu permite localizarea.";return;}
+ el("locationText").textContent="Se solicită permisiunea...";
+ navigator.geolocation.getCurrentPosition(pos=>{
+  userCoords={lat:pos.coords.latitude,lon:pos.coords.longitude};
+  el("locationText").textContent="Locație detectată. În versiunea următoare vom calcula distanțele reale.";
+ },()=>{el("locationText").textContent="Nu am putut accesa locația. Verifică permisiunile browserului.";},{enableHighAccuracy:true,timeout:10000});
+});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body>
+</html>
