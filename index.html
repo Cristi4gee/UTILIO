@@ -32,6 +32,14 @@
     .notice{background:#fff8e6;border:1px solid #f3dfaa;color:#76551a;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-top:16px}
     .empty{background:white;border-radius:14px;padding:22px;text-align:center;color:#64748b}
     footer{text-align:center;color:#8290a1;font-size:12px;padding:25px}
+
+    .store-list{display:grid;gap:10px}
+    .store-card{background:#fff;border:1px solid #e3eaf0;border-radius:14px;padding:13px}
+    .store-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .store-name{font-weight:800}.store-type{font-size:12px;color:#64748b;margin-top:3px}
+    .store-address{font-size:13px;color:#475569;margin:8px 0}
+    .store-link{display:inline-block;color:#087b52;font-weight:700;font-size:13px;text-decoration:none}
+    .status-tag{font-size:10px;background:#edf2f7;color:#475569;border-radius:999px;padding:5px 7px;white-space:nowrap}
     @media(min-width:600px){header{padding:26px calc((100% - 720px)/2) 30px}.offer{padding:16px}}
   </style>
 </head>
@@ -68,6 +76,10 @@
     <select id="sort"><option value="price">Preț crescător</option><option value="distance">Distanță</option></select>
   </div>
   <div id="results"></div>
+
+  <div class="section-title">Magazine din Slatina</div>
+  <div class="muted" style="margin:-5px 0 12px">Director local inițial · deschide harta pentru adresă și traseu</div>
+  <div class="store-list" id="storeList"></div>
   <div class="notice"><strong>Important:</strong> aceasta este prima versiune demonstrativă. Prețurile și magazinele afișate sunt fictive. În versiunea conectată la date reale, fiecare ofertă va avea sursă, dată de actualizare și confirmarea disponibilității.</div>
 </main>
 <footer>UTILIO · Găsește. Compară. Economisește.</footer>
@@ -107,6 +119,27 @@ el("locBtn").addEventListener("click",()=>{
   el("locationText").textContent="Locație detectată. În versiunea următoare vom calcula distanțele reale.";
  },()=>{el("locationText").textContent="Nu am putut accesa locația. Verifică permisiunile browserului.";},{enableHighAccuracy:true,timeout:10000});
 });
+
+const localStores = [
+ {name:"Kaufland Slatina – Centrul Vechi",type:"Supermarket",address:"Bulevardul Nicolae Titulescu 29A, Slatina, România"},
+ {name:"Kaufland Slatina – Piața Gării",type:"Supermarket",address:"Strada Artileriei 2K, Slatina, România"},
+ {name:"Lidl – Bulevardul Alexandru Ioan Cuza",type:"Supermarket",address:"Bulevardul Alexandru Ioan Cuza 153, Slatina, România"},
+ {name:"Lidl – Strada Drăgănești",type:"Supermarket",address:"Strada Drăgănești 33, Slatina, România"},
+ {name:"Carrefour Market – Winmarkt",type:"Supermarket",address:"Bulevardul Alexandru Ioan Cuza 20, Slatina, România"},
+ {name:"Carrefour Market – Muncii",type:"Supermarket",address:"Aleea Muncii 2, Slatina, România"},
+ {name:"Carrefour Market – Crișan",type:"Supermarket",address:"Strada Crișan 1A, Slatina, România"},
+ {name:"Supeco Slatina",type:"Supermarket discount",address:"Strada Crișan 31B, Slatina, România"},
+ {name:"PENNY – Mănăstirii",type:"Supermarket",address:"Strada Mănăstirii 7A, Slatina, România"},
+ {name:"Dedeman Slatina",type:"Bricolaj",address:"Strada Cireașov 40, Slatina, România"},
+ {name:"Altex Slatina Greenfield",type:"Electronice și electrocasnice",address:"Bulevardul Nicolae Titulescu 29, Slatina, România"},
+ {name:"DECK Central",type:"Papetărie și articole pentru birou",address:"Bulevardul A. I. Cuza 13, Slatina, România"}
+];
+function renderStores(){
+ const box=document.getElementById("storeList");
+ box.innerHTML=localStores.map(s=>`<article class="store-card"><div class="store-head"><div><div class="store-name">${s.name}</div><div class="store-type">${s.type}</div></div><span class="status-tag">Locație listată</span></div><div class="store-address">📍 ${s.address}</div><a class="store-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+" "+s.address)}">Vezi pe hartă ↗</a></article>`).join("");
+}
+renderStores();
+
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 render();
 </script>
